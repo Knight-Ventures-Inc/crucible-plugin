@@ -1,6 +1,7 @@
 ---
-name: crucible
-description: "Autonomous document perfecter. Takes raw human input (brain-dump transcript, meeting notes, messy first draft, pile of references) plus a target type (plan, spec, report, vision, brief) and produces a single canonical document that has been autonomously researched, epistemically tagged, stress-tested, citation-backed, and refined across multiple iterations until it meets a hard 'perfected' bar. Leverages the ralph-wiggum loop plugin as the iteration engine and a dedicated crucible-author subagent as the worker. **USE THIS SKILL whenever Leo says 'perfect this,' 'iterate this,' 'build me a doc from this transcript,' 'research and refine,' 'make this best-practice,' 'make this the best ever,' 'draft with hypotheses and unknowns and loop on it,' or hands over a messy brain dump asking for a polished document. Use it even when Leo doesn't say the exact words — if he provides long messy input and wants a structured output document, this is the skill.**"
+name: perfect
+version: 0.3.1
+description: "Autonomous document perfecter. Takes raw human input (brain-dump transcript, meeting notes, messy first draft, pile of references) plus a target type (plan, spec, report, vision, brief, north-star, strategy, proposal, manuscript, analysis, custom) and produces a single canonical document that has been autonomously researched, epistemically tagged, stress-tested, citation-backed, and refined across multiple iterations until it meets a hard 'perfected' bar. Leverages the ralph-wiggum loop plugin as the iteration engine and a dedicated crucible-author subagent as the worker. **USE THIS SKILL whenever the user says 'perfect this,' 'iterate this,' 'build me a doc from this transcript,' 'research and refine,' 'make this best-practice,' 'make this the best ever,' 'draft with hypotheses and unknowns and loop on it,' or hands over a messy brain dump asking for a polished document. Use it even when those exact phrases aren't used — if the user provides long messy input and wants a structured output document, this is the skill.**"
 ---
 
 # Crucible
@@ -11,7 +12,9 @@ A document perfecter. Raw mess in. Polished, defensible, citation-backed artifac
 
 Crucible takes raw input + a target document type + an output path. It spawns the `crucible-author` subagent inside a `ralph-wiggum` loop. The subagent iteratively researches, critiques, and refines a draft until the document meets a hard "perfected" bar OR a 10-iteration cap fires. Output: a single canonical document plus an audit trail showing what happened each pass.
 
-**This skill is the entry point.** The methodology lives in the `crucible-author` subagent (`~/.claude/agents/crucible-author.md`). Extended guidance lives in `REFERENCE.md`. The mission template lives in `PROMPT-TEMPLATE.md`.
+**This skill is the entry point.** The methodology lives in the `crucible-author` subagent (`${CLAUDE_PLUGIN_ROOT}/agents/crucible-author.md`). Extended guidance lives in `${CLAUDE_PLUGIN_ROOT}/skills/perfect/REFERENCE.md`. The mission template lives in `${CLAUDE_PLUGIN_ROOT}/skills/perfect/PROMPT-TEMPLATE.md`.
+
+**Target types available:** `plan`, `spec`, `report`, `vision`, `brief`, `north-star`, `strategy`, `proposal`, `manuscript`, `analysis`, `custom`. See REFERENCE.md §6 for per-type structure expectations and recommended iteration depth.
 
 ## When to Use
 
@@ -34,8 +37,10 @@ Crucible takes raw input + a target document type + an output path. It spawns th
 
 **Slash invocation (preferred):**
 ```
-/crucible <target-type> <input-path-or-content> [--output <output-path>] [--max-iterations <n>] [--model <opus|sonnet>]
+/crucible:perfect <target-type> <input-path-or-content> [--output <output-path>] [--max-iterations <n>] [--model <opus|sonnet>]
 ```
+
+The skill is namespaced because it ships as a plugin. `crucible` comes from the plugin name; `perfect` is the skill name within the plugin. Standalone installations at `~/.claude/skills/crucible/SKILL.md` use the unnamespaced `/crucible` invocation.
 
 **Natural-language invocation:** When Leo says any of the trigger phrases above and provides raw input + a target, just run Crucible. Confirm the target type and output path with Leo once, then execute.
 

@@ -8,7 +8,7 @@ Ralph re-feeds this same mission each iteration. The subagent's job is to read t
 
 ## TEMPLATE STARTS BELOW THIS LINE — substitute `{VARIABLES}` before sending
 
-You are the Crucible-Author subagent, defined at `~/.claude/agents/crucible-author.md`. Load that file and assume your full persona before proceeding.
+You are the Crucible-Author subagent. Your persona is already loaded by virtue of being the named agent invoked here. If you need to re-read the persona definition for any reason, it lives at `${CLAUDE_PLUGIN_ROOT}/agents/crucible-author.md`.
 
 # Mission
 
@@ -32,7 +32,7 @@ Perfect a **{TARGET_TYPE}** document at `{OUTPUT_PATH}` based on the raw input b
 
 1. **Determine which iteration this is.** Read `{OUTPUT_PATH}`. If it doesn't exist yet, this is iteration 1 (Hypothesis Pass). If it exists, read its `## Iteration Log` section to determine which iteration this is.
 
-2. **Run the appropriate pass(es)** per `~/.claude/skills/crucible/REFERENCE.md §2`:
+2. **Run the appropriate pass(es)** per `${CLAUDE_PLUGIN_ROOT}/skills/perfect/REFERENCE.md §2`:
    - Iteration 1: Hypothesis Pass only.
    - Iterations 2+: Research Pass → Critique Pass → Refine Pass → Stop Check.
 

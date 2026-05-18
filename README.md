@@ -11,7 +11,7 @@ iterations until it meets a hard "perfected" bar.
 Crucible is markdown-and-config only. No scripts, no hooks, no MCP servers.
 Three pieces work together:
 
-- **Skill** (`skills/crucible/`) — the entry point. `SKILL.md` is the trigger
+- **Skill** (`skills/perfect/`) — the entry point. `SKILL.md` is the trigger
   surface and execution flow. `REFERENCE.md` is methodology depth. `PROMPT-TEMPLATE.md`
   is the mission brief assembled per run.
 - **Subagent** (`agents/crucible-author.md`) — the worker. Holds the persona,
@@ -72,15 +72,17 @@ claude plugin list
 claude plugin details crucible@kv-plugins
 ```
 
-You should see `skills/crucible` and `agents/crucible-author` enumerated.
+You should see `skills/perfect` and `agents/crucible-author` enumerated. The slash command is namespaced as `/crucible:perfect`.
 
 ## How to Invoke
 
 **Slash command:**
 
 ```
-/crucible <target-type> <input-path-or-content> [--output <path>] [--max-iterations <n>] [--model <opus|sonnet>]
+/crucible:perfect <target-type> <input-path-or-content> [--output <path>] [--max-iterations <n>] [--model <opus|sonnet>]
 ```
+
+(Plugin skills in Claude Code are namespaced as `/<plugin-name>:<skill-name>`. Here the plugin is `crucible` and the skill is `perfect`. A standalone install of the skill files into `~/.claude/skills/crucible/` would invoke as the unnamespaced `/crucible`.)
 
 Target types: `plan`, `spec`, `report`, `vision`, `brief`, `north-star`,
 `strategy`, `proposal`, `manuscript`, `analysis`, `custom`.
@@ -96,7 +98,7 @@ appear in conversation):
 - "make this the best ever"
 - "draft it with hypotheses and unknowns and loop on it"
 
-The skill is also autoloaded when Leo hands over a long messy brain dump and
+The skill is also autoloaded when the user hands over a long messy brain dump and
 asks for a structured output document, even without the exact phrases.
 
 ## Completion-Promise Behavior
