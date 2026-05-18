@@ -1,0 +1,20 @@
+{
+  "name": "crucible",
+  "version": "0.3.0",
+  "description": "Autonomous document perfecter. Takes raw input (transcript, notes, messy draft) + a target type (plan, spec, report, vision, brief, etc.) and produces a single canonical document that has been autonomously researched, epistemically tagged, stress-tested, citation-backed, and refined across multiple iterations until it meets a hard 'perfected' bar. Bundles a skill (entry point) and a dedicated crucible-author subagent; depends on the ralph-wiggum plugin as the iteration engine.",
+  "author": {
+    "name": "Leo Knight (Knight Ventures)",
+    "email": "leonard.r.knight@leonardknight.com"
+  },
+  "homepage": "https://github.com/knight-ventures/crucible-plugin",
+  "license": "MIT",
+  "keywords": [
+    "skill",
+    "agent",
+    "document",
+    "research",
+    "ralph",
+    "iteration",
+    "writing"
+  ]
+}

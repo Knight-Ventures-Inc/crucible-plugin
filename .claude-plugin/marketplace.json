@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "kv-plugins",
+  "version": "0.3.0",
+  "description": "Knight Ventures plugin marketplace. Curated Claude Code plugins built by Leo Knight and Jordan for FORGE and adjacent workflows.",
+  "owner": {
+    "name": "Knight Ventures",
+    "email": "leonard.r.knight@leonardknight.com"
+  },
+  "plugins": [
+    {
+      "name": "crucible",
+      "description": "Autonomous document perfecter. Iterates a draft through Hypothesis -> Research -> Critique -> Refine -> Stop-Check passes until five completion conditions are met or an iteration cap fires. Bundles a skill plus the crucible-author subagent; depends on the ralph-wiggum loop plugin.",
+      "version": "0.3.0",
+      "author": {
+        "name": "Leo Knight (Knight Ventures)",
+        "email": "leonard.r.knight@leonardknight.com"
+      },
+      "category": "productivity",
+      "source": "./",
+      "homepage": "https://github.com/knight-ventures/crucible-plugin",
+      "keywords": [
+        "document",
+        "research",
+        "ralph",
+        "iteration",
+        "writing"
+      ]
+    }
+  ]
+}
