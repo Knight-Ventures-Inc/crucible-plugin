@@ -43,7 +43,7 @@ claude plugin install ralph-wiggum
 ### macOS / iMac (Leo's primary)
 
 ```bash
-git clone https://github.com/knight-ventures/crucible-plugin.git ~/kv-projects/crucible-plugin
+git clone https://github.com/Knight-Ventures-Inc/crucible-plugin.git ~/kv-projects/crucible-plugin
 claude plugin marketplace add ~/kv-projects/crucible-plugin
 claude plugin install crucible@kv-plugins
 ```
@@ -54,11 +54,11 @@ Once the repo is pushed to GitHub:
 
 ```bash
 # Option A — install directly from the GitHub repo as a marketplace
-claude plugin marketplace add knight-ventures/crucible-plugin
+claude plugin marketplace add Knight-Ventures-Inc/crucible-plugin
 claude plugin install crucible@kv-plugins
 
 # Option B — clone first, install from local path
-git clone https://github.com/knight-ventures/crucible-plugin.git ~/crucible-plugin
+git clone https://github.com/Knight-Ventures-Inc/crucible-plugin.git ~/crucible-plugin
 claude plugin marketplace add ~/crucible-plugin
 claude plugin install crucible@kv-plugins
 ```
