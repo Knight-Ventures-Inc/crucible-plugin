@@ -164,17 +164,25 @@ check each condition yourself, on the output file, without trusting us:
 ```bash
 OUT=./crucible-output/your-doc-2026-01-01.md
 
-# Condition 3 — no [UNKNOWN] left in the body. Should print nothing.
+# Condition 3 — no [UNKNOWN] left in the BODY. Should print nothing.
 # (Escalated unknowns must read [DEFERRED → Open Q #N] instead.)
-grep -n '\[UNKNOWN\]' "$OUT" | grep -v '^.*## Open Questions'
+#
+# The trailing sections MUST be excluded, and not as a nicety: the ## Iteration Log is
+# *guaranteed* to discuss tags, so a log entry reading "no residual [UNKNOWN] tags" is
+# itself a match. Measured on a real run 2026-09-29: a fully compliant document was
+# reported FAIL on the strength of its own audit trail. `sed -E` (not BRE) is required —
+# BSD/macOS sed does not support `\|` alternation and silently deletes nothing.
+sed -E '/^## (Open Questions|Citations|Iteration Log)/,$d' "$OUT" | grep -n '\[UNKNOWN\]'
 
 # Condition 2 — every [CONFIRMED] claim carries a citation or an [internal] rationale.
 # Eyeball this list: each line should have a source on it.
 grep -n '\[CONFIRMED' "$OUT"
 
-# Condition 1 — substantive claims are tagged. Compare the tag count to the claim count;
+# Condition 1 — substantive claims are tagged. Compare the tag total to the claim count;
 # if a whole section has no tags at all, that's the failure this condition exists to catch.
-grep -c '\[CONFIRMED\|\[HYPOTHESIS\|\[UNKNOWN\|\[DEFERRED\|\[INFERENCE' "$OUT"
+# `grep -o | wc -l` counts MATCHES. Plain `grep -c` counts LINES, and undercounts any line
+# carrying two tags (measured: 36 lines vs 42 matches on the same document).
+grep -o '\[CONFIRMED\|\[HYPOTHESIS\|\[UNKNOWN\|\[DEFERRED\|\[INFERENCE' "$OUT" | wc -l
 
 # Conditions 4 and 5 — two consecutive clean Critique Passes.
 # The audit trail ships INSIDE the document. Read the last two entries yourself.
@@ -228,10 +236,20 @@ deeper run is worth it.
   `crucible-author` subagent by name. If your environment cannot resolve a plugin-provided
   agent type, the dispatch fails and nothing iterates. This is a harness assumption, not
   just a plugin dependency — verify the agent is visible to you before a long run.
-- **The loop engine is someone else's.** If the Ralph Stop hook does not arm, iterations
-  do not re-feed automatically. Check for a `.claude/ralph-loop.local.md` state file in
-  your working directory after launching; if it is absent, drive the iterations manually
-  as documented in `SKILL.md`.
+- **The loop engine is someone else's, and it can stop early without saying so.** If the
+  Ralph Stop hook does not arm, iterations do not re-feed automatically. Check for a
+  `.claude/ralph-loop.local.md` state file in your working directory; if it is absent,
+  drive the iterations manually as documented in `SKILL.md`.
+
+  ⚠️ **There are three states, not two, and the obvious check only sees two.** *Measured
+  2026-09-29:* the state file was present and correct 2 s after launch and **gone 72 s
+  later, with the run ending after 1 of 3 requested iterations.** The Stop hook took a
+  branch for "assistant message contained no text content", deleted the state file and
+  exited 0 — so nothing reported a failure and the transcript's closing line still promised
+  iteration 2. ⇒ **Presence is not capability. Check whether the file is *still* there
+  mid-run, not whether it appeared** — and confirm the iteration count in `## Iteration Log`
+  matches what you asked for before you believe a run converged. A single-entry log after a
+  3-iteration request means the loop died, not that the document was perfect on pass one.
 - **Pass the mission brief as a file, not inline.** The loop's setup script evaluates its
   argument string in a shell, so apostrophes, backticks and parentheses in a long prompt
   break the launch. Crucible writes the assembled mission to `MISSION.md` and hands
