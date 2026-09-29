@@ -22,7 +22,7 @@ Perfect a **{TARGET_TYPE}** document at `{OUTPUT_PATH}` based on the raw input b
 
 ## Target Document Type
 
-`{TARGET_TYPE}` — see REFERENCE.md §1 for structure expectations for this type.
+`{TARGET_TYPE}` — see REFERENCE.md §2 for the per-type section structure and §6 for the recommended research depth and minimum iteration count.
 
 ## Output Path
 
@@ -59,7 +59,9 @@ Perfect a **{TARGET_TYPE}** document at `{OUTPUT_PATH}` based on the raw input b
 - **DO NOT fabricate citations.** If you cite a source, you must have actually retrieved that source via WebSearch, WebFetch, or file read in this iteration or a prior one. Verifiable in your tool-call log.
 - **DO NOT remove the Iteration Log.** It is the audit trail.
 - **DO use external research tools.** Iterating on prose without research is theater. Every iteration after #1 must touch at least one external source OR resolve at least one internal contradiction.
-- **DO surface unresolvable unknowns to `## Open Questions`** rather than pretending to resolve them.
+- **DO surface unresolvable unknowns to `## Open Questions`** rather than pretending to resolve them. Rewrite the inline tag to `[DEFERRED -> Open Q #N]`; never leave a residual `[UNKNOWN]` in the body.
+- **DO re-verify anything tagged `[CONFIRMED-VIA-RECON]`** with your own direct read before emitting the completion promise, or downgrade it to `[HYPOTHESIS]` (REFERENCE.md §1).
+- **DO tag claim-clusters rather than sentences** once the document passes roughly 2,000 words, using section-level or claim-class defaults (REFERENCE.md §1, Patterns A/B/C). When you use section defaults, the Stop Check must pre-scan for those declarations so inherited tags are not misread as untagged claims.
 
 ## Tool Allowance
 

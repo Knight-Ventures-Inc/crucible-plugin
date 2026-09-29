@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "kv-plugins",
   "version": "1.0.0",
-  "description": "Knight Ventures plugin marketplace. Curated Claude Code plugins built by Leo Knight and Jordan for FORGE and adjacent workflows.",
+  "description": "Knight Ventures plugin marketplace. Curated Claude Code plugins for document, research and methodology workflows.",
   "owner": {
     "name": "Knight Ventures",
     "email": "leonard.r.knight@leonardknight.com"
@@ -10,8 +10,8 @@
   "plugins": [
     {
       "name": "crucible",
-      "description": "Autonomous document perfecter. Iterates a draft through Hypothesis -> Research -> Critique -> Refine -> Stop-Check passes until five completion conditions are met or an iteration cap fires. Bundles a skill plus the crucible-author subagent; depends on the ralph-wiggum loop plugin.",
-      "version": "0.3.1",
+      "description": "Autonomous document perfecter. Iterates a draft through Hypothesis -> Research -> Critique -> Refine -> Stop-Check passes, tagging every claim [CONFIRMED]/[HYPOTHESIS]/[UNKNOWN]/[CONCERN], until five completion conditions are met or an iteration cap fires. Bundles a skill plus the crucible-author subagent; requires the ralph-wiggum plugin as the loop engine.",
+      "version": "0.4.0",
       "author": {
         "name": "Leo Knight (Knight Ventures)",
         "email": "leonard.r.knight@leonardknight.com"

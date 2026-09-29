@@ -45,6 +45,79 @@ A risk or failure mode that the author has surfaced. Doesn't need to be eliminat
 - `[internal]` — used inside `[CONFIRMED]` claims to indicate the source is internal context (the input itself, prior conversation, project knowledge), not an external citation.
 - `[deferred]` — marks a claim as intentionally out of scope for this document, with pointer to where it should live.
 - `[refuted]` — used during iteration when research disproves a prior `[CONFIRMED]` or `[HYPOTHESIS]` claim. Refuted claims are removed or inverted before next pass.
+- `[CONFIRMED-VIA-RECON]` (added v0.4.0) — a claim grounded in research done by a **separate recon/subagent earlier in the same session**, not by a direct tool call the Crucible-Author made in-loop. Legitimate provenance, but weaker than a direct read. **Rule:** a `[CONFIRMED-VIA-RECON]` claim must be **re-verified by the author's own direct read/grep before the completion promise can fire** (or downgraded to `[HYPOTHESIS]` if it can't be). Use it honestly when iteration 1 leans on prior-session recon; close it out in a later Research Pass. (Learned 2026-05-31 on a large spec run: iteration 1's citations came from sibling recon agents; iterations 2-4 re-verified each by direct read.)
+
+### Tag density at scale (added v0.3.2, learned from real high-stakes runs)
+
+Tagging every substantive claim works cleanly on documents under ~2,000 words. At larger scale (>3,000 words, especially vision/strategy/north-star docs), per-claim inline tags create visual noise that degrades readability — the same `[CONFIRMED] [internal — v0.1]` pattern repeats dozens of times.
+
+Two patterns to manage this at scale:
+
+**Pattern A — Section defaults.** At the top of a section, declare the default tag for the section:
+```markdown
+## 3. Architecture
+*Default tag for this section: `[CONFIRMED] [internal — derived from the architecture synthesis notes, 2026-05-18]` unless otherwise marked.*
+
+The 4-layer model separates inbound transport (L1), in-process delegation (L2), cross-runtime delegation (L3), and durable async (L4).
+
+Each layer maps to actual scaling axes, not arbitrary categories. *[Override: this specific claim is `[HYPOTHESIS]` — derived from architectural reflection but not validated against production multi-agent systems.]*
+```
+
+Only claims that DEVIATE from the section default get inline tags. The default tag itself is the floor; deviations are the signal.
+
+**Pattern B — Claim-class defaults.** For documents where many claims share an epistemic basis (e.g., "everything in the input transcript is `[CONFIRMED] [internal]` because it's quoting the user verbatim"):
+```markdown
+*All quoted statements from the user's 2026-05-18 transcript are `[CONFIRMED] [internal — verbatim]` unless explicitly hedged.*
+```
+
+**When to use which:**
+- Section defaults work best for technical documents (architecture, specs) where claims within a section share a research basis.
+- Claim-class defaults work best for narrative documents (vision, strategy, briefs) where claims share an authority basis.
+- Stick with per-claim inline tags for documents under ~2,000 words OR when claims genuinely have wildly different bases.
+
+**Section-default + new-citation interaction (added v0.3.5, learned from autonomy-doc iter 2 on 2026-05-19):**
+
+When a section declares a default tag (Pattern A) and a claim within that section carries a NEW external citation, **the claim retains an inline tag for traceability** — even though its epistemic status matches the section default.
+
+Rationale: citations should be greppable. A reader scanning for "what's the source for claim X" needs to find a citation marker adjacent to the claim, not inferred from the section header three pages up. Section defaults declutter prose; they don't suppress citation visibility.
+
+Example:
+```markdown
+*Default tag for this section: `[CONFIRMED] [internal — derived from v0.1 draft]`.*
+
+The system operates at machine speed when the work is machine-paced. This is the cluster claim.
+
+Garikaparthi 2026 measured pre-task ETA overshoot at 4-7x across 68 tasks. `[CONFIRMED]` `[arxiv 2604.00010]`
+```
+
+Both claims are `[CONFIRMED]`; the second carries its inline tag because the citation is new and external. The first inherits the section default silently.
+
+**Pattern C — Claim-cluster granularity (added v0.3.3, learned from vision doc iter 2 on 2026-05-19).**
+
+The right level of tagging is **claim-clusters, not sentences.** A claim-cluster is a load-bearing assertion at a section-lead, phase-question, or completion-criterion. The supporting sentences within the cluster (table rows that are consequences, narrative beats that elaborate, examples that illustrate) inherit the cluster's tag implicitly and don't need their own.
+
+Concrete distinction:
+- **Sentence-level tagging (visual-noise failure mode):** Every line in a Phase walkthrough carries `[CONFIRMED] [internal — v0.1]`. Reader's eye starts skipping. Tagging becomes decorative.
+- **Claim-cluster tagging (signal-preserving):** The phase's load-bearing claim ("the orchestrator cycles its internal phases; the operator authorizes each transition via `advance_phase`") carries one `[CONFIRMED]` tag. The downstream table of tools, notification names, and resources is treated as a consequence of that claim and doesn't re-tag.
+
+Heuristic for spotting a claim-cluster:
+- Section leads (the first 1-2 sentences declaring what the section asserts)
+- Phase questions and completion criteria
+- Single-sentence framing statements that, if removed, leave the section meaningless
+- "Load-bearing" sentences — if this sentence were wrong, multiple downstream sentences become wrong
+
+NOT claim-clusters:
+- Table cells that enumerate consequences of a higher claim
+- Worked-example narrative beats
+- Citation-list entries
+- Iteration Log entries
+- Section transitions
+
+**Empirical observation that justifies this pattern:** the same content tagged at sentence-level (a ~5,500-word north-star doc, v0.2) produced visual-noise failure; tagged at claim-cluster level (a ~7,500-word vision doc, v0.2) preserved signal. Length isn't the variable. Granularity is.
+
+**Stop Check compatibility:** The Stop Check must scan for section defaults AND inline overrides AND `[DEFERRED → Open Q #N]` retags. Pre-scan the document for section-default declarations; treat every claim in that section as carrying the default unless explicitly overridden. Otherwise the literal scan would report "no inline `[CONFIRMED]` on this claim" and fail incorrectly.
+
+**Migration:** Documents tagged inline at v0.1 can be refactored to section-defaults during a Refine Pass without changing the document's epistemic content — just the presentation. Document this in the Iteration Log.
 
 ---
 
@@ -67,7 +140,7 @@ Steps:
    - `proposal` → Problem, Solution, Plan, Budget, Asks
    - `manuscript` → Abstract, Sections per target audience
    - `analysis` → Question, Method, Findings, Implications, Limitations
-   - `custom` → ask Leo for the structure
+   - `custom` → ask the user for the structure
 3. Draft each section. Tag every substantive claim.
 4. Append `## Open Questions` listing every `[UNKNOWN]` as a question.
 5. Append `## Iteration Log` with iter 1 entry.
@@ -165,13 +238,19 @@ The five conditions, with edge cases:
   - Escalated to `## Open Questions` AND the inline tag rewritten as `[DEFERRED → Open Q #N]` where N is the corresponding Open Questions item number
 - **Critical:** when escalating to Open Questions, do NOT leave the inline `[UNKNOWN]` tag in place. Rewrite it to `[DEFERRED → Open Q #N]`. Otherwise the Stop Check will scan the body, find a residual `[UNKNOWN]`, and refuse to emit `<promise>PERFECTED</promise>` even though you've genuinely resolved the gap. (Discovered during v0.2 smoke testing on 2026-05-18.)
 
-### Condition 4 — Most recent Critique Pass yielded zero new failure modes
-- "New failure mode" = new `[UNKNOWN]`, new `[HYPOTHESIS]` tag on a previously-`[CONFIRMED]` claim, or new `[CONCERN]`.
-- If Critique Pass yields ONLY confirmations that prior tags were correctly applied → counts as zero new failure modes.
+### Condition 4 — Most recent Critique Pass yielded zero NET-NEW UNRESOLVED failure modes
 
-### Condition 5 — Prior iteration's Critique Pass also yielded zero
+- "New failure mode" = new `[UNKNOWN]`, new `[HYPOTHESIS]` tag on a previously-`[CONFIRMED]` claim, or new `[CONCERN]`.
+- **CRITICAL (v0.3.4):** A failure mode that is surfaced AND fully mitigated IN THE SAME PASS counts as ZERO net-new failure modes — the document is now stronger, not weaker. Mitigation must be (a) explicitly named, (b) written into the document, and (c) self-evident on read.
+- A failure mode that is surfaced and left open (no in-doc mitigation, just escalated to Open Questions without a "here's what we'll do about it" plan) counts as ONE net-new failure mode.
+- If Critique Pass yields ONLY confirmations that prior tags were correctly applied → counts as zero net-new failure modes.
+
+**The v0.3.4 fix rationale:** prior versions of this condition counted ANY new `[CONCERN]` as a new failure mode, even when surfaced-and-mitigated in the same pass. This created a perverse incentive on late iterations — surfacing-and-mitigating (good behavior, makes the doc stronger) was mathematically equivalent to surfacing-and-leaving-open (bad behavior, leaves the doc weaker). Discovered during vision-doc iter 3 on 2026-05-19. Fixed by reframing as "net-new UNRESOLVED" rather than "net-new."
+
+### Condition 5 — Prior iteration's Critique Pass also yielded zero net-new UNRESOLVED failure modes
 - Why two consecutive: a single clean pass could be a fluke. Two in a row strongly suggests insight decay.
 - The first Critique Pass of the run obviously can't satisfy condition 5 — Crucible needs minimum 3 iterations to possibly emit PERFECTED.
+- Same v0.3.4 fix applies: prior-iteration Critique that surfaced-and-mitigated in-pass counts as zero for this condition.
 
 ---
 
@@ -185,15 +264,15 @@ The five conditions, with edge cases:
 `The Stop hook pattern can save token cost on iterative workloads. [CONFIRMED] [ghuntley.com/ralph/, 2389-research/claude-plugins README]`
 
 **Internal citations:**
-`Leo prefers email over Telegram for Amigo conversation. [CONFIRMED] [internal — stated in 2026-05-18 conversation transcript]`
+`The client prefers email over chat for status updates. [CONFIRMED] [internal — stated in the 2026-05-18 conversation transcript]`
 
 **Citations section at bottom of document:**
 At end of document, list all unique citations:
 ```
 ## Citations
-- ralph-wiggum/README.md — https://github.com/disler/claude-code-plugins/tree/main/ralph-wiggum
-- ghuntley.com/ralph/ — original Ralph technique writeup
-- 2389-research/claude-plugins — adjacent plugin collection
+- ralph-wiggum/README.md — https://github.com/anthropics/claude-code/tree/main/plugins/ralph-wiggum
+- <author or site> — <what the source is>
+- <repo or document> — <why it was cited>
 ```
 
 ---
@@ -227,19 +306,29 @@ Calibrate effort to the document's stakes.
 | `manuscript` | 5+ | Deep — verify all factual claims | Default cap, may extend |
 | `analysis` | 5 | Deep — verify method and findings | Default cap |
 
+### Pre-seed research, then loop (added v0.4.0)
+
+When a `spec` / `strategy` / `proposal` depends on **fast-moving external ground truth** (e.g. current protocol/standard/library state), do NOT make the in-loop Research Pass discover it cold. Instead:
+
+1. **Before launching Crucible**, run dedicated research (web/Perplexity/subagents) and write the findings to files (a research folder).
+2. **Fold the findings into the input brief** (cite the research files in the brief itself).
+3. **Then launch the loop** — iteration 1 is grounded from the start, and the Research Pass refines/verifies rather than discovering, which avoids duplicate research and a weak first draft.
+
+Rationale (learned 2026-05-31 on a large spec run): pre-seeding protocol and standards research before the loop produced a far stronger iteration-1 draft and let the in-loop passes focus on verification + critique. Pair this with `[CONFIRMED-VIA-RECON]` (§1) for honest provenance on the pre-seeded claims.
+
 ---
 
 ## 7. Handling Hard-to-Research Topics
 
 Some claims simply can't be confirmed via external research. Examples:
-- Internal company decisions ("Leo wants X")
+- Internal organizational decisions ("the stakeholder wants X")
 - Future predictions ("This will be valuable to clients")
 - Aesthetic judgments ("This naming feels right")
 - Process or methodology questions where no canonical authority exists
 
 For these:
 - Tag as `[HYPOTHESIS]` with an `[internal]` rationale.
-- If they're load-bearing for the document, escalate to `## Open Questions` for Leo to confirm/refute.
+- If they're load-bearing for the document, escalate to `## Open Questions` for the user to confirm/refute.
 - Don't pretend to confirm something you can't actually verify.
 
 ---
@@ -247,10 +336,10 @@ For these:
 ## 8. When to Hand Off to a Different Skill
 
 - **Need pure naive challenge without research?** → invoke `ralph-product` or `ralph-architecture` directly.
-- **Need a decision packet with options?** → use Jordan's decision-packet pattern, not Crucible.
+- **Need a decision packet with options?** → use a decision-packet pattern, not Crucible.
 - **Need code or implementation?** → use the implementation lane (Claude Code's default behavior).
 - **Need a quick lookup or one-shot answer?** → use WebSearch or Read directly.
-- **Need ideation without convergence?** → use Jordan's strategist mode, not Crucible (Crucible converges; ideation diverges).
+- **Need ideation without convergence?** → stay in open conversation with the user, not Crucible (Crucible converges; ideation diverges).
 
 ---
 
@@ -278,7 +367,7 @@ Recommendations:
 → Subagent faked the promise. Re-invoke with explicit reminder of completion conditions. Consider opening an issue against the subagent definition.
 
 **Subagent hits cap with many `[UNKNOWN]` remaining.**
-→ Topic is genuinely hard to research, OR mission brief was too broad, OR max-iterations too low. Read `## IMPERFECT — Unmet Conditions`. Decide: re-run with higher cap? Narrow the target? Convert unresolvable `[UNKNOWN]`s to documented Open Questions for Leo?
+→ Topic is genuinely hard to research, OR mission brief was too broad, OR max-iterations too low. Read `## IMPERFECT — Unmet Conditions`. Decide: re-run with higher cap? Narrow the target? Convert unresolvable `[UNKNOWN]`s to documented Open Questions for the user?
 
 **Subagent loops without convergence (Critique Pass keeps surfacing new issues).**
 → Document may be genuinely too broad. Consider splitting into multiple Crucible runs. OR the Critique Pass is being too aggressive — review the questions being asked.

@@ -1,7 +1,7 @@
 {
   "name": "crucible",
-  "version": "0.3.1",
-  "description": "Autonomous document perfecter. Takes raw input (transcript, notes, messy draft) + a target type (plan, spec, report, vision, brief, etc.) and produces a single canonical document that has been autonomously researched, epistemically tagged, stress-tested, citation-backed, and refined across multiple iterations until it meets a hard 'perfected' bar. Bundles a skill (entry point) and a dedicated crucible-author subagent; depends on the ralph-wiggum plugin as the iteration engine.",
+  "version": "0.4.0",
+  "description": "Autonomous document perfecter. Takes raw input (transcript, notes, messy draft) plus a target type (plan, spec, report, vision, brief, north-star, strategy, proposal, manuscript, analysis, custom) and produces a single canonical document that has been autonomously researched, epistemically tagged, stress-tested, citation-backed, and refined across repeated Hypothesis -> Research -> Critique -> Refine -> Stop-Check passes until five explicit completion conditions are met or an iteration cap fires. Bundles a skill (entry point) and the crucible-author subagent (the worker). Requires the ralph-wiggum plugin, which supplies the /ralph-loop command and the Stop hook that drives the iteration.",
   "author": {
     "name": "Leo Knight (Knight Ventures)",
     "email": "leonard.r.knight@leonardknight.com"
